@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ninew program 3</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.11.10/lib/p5.min.js"></script>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/redaction-35@latest/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/redaction-35@latest/700.css">
+
+  <style>
+    * {
+      font-family: "Redaction 35", serif !important;
+    }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #000000;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    #game {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(100vw, 150vh);
+      aspect-ratio: 3 / 2;
+    }
+
+    #game canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    #controlPanel {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 200px;
+      height: 300px;
+      box-sizing: border-box;
+      padding: 10px;
+      background: white;
+      border: 1px solid black;
+      z-index: 10;
+      color: black;
+    }
+
+    #controlPanel2 {
+      position: absolute;
+      top: 301px;
+      left: 1px;
+      width: 199px;
+      height: 260px;
+      box-sizing: border-box;
+      padding: 10px;
+      background: rgb(20, 20, 20);
+      border: 1px solid white;
+      z-index: 11;
+      color: white;
+    }
+
+    #controlPanel2 button {
+      width: 100%;
+      height: 30px;
+      background: black;
+      border: 1px solid white;
+      color: white;
+      font-size: 11px;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    #controlPanel2 button:hover {
+      background: white;
+      color: black;
+    }
+
+    #guideButton {
+      margin-top: 8px;
+    }
+
+    #controlPanel h3 {
+      font-size: 13px;
+      font-weight: normal;
+      margin: 0;
+    }
+
+    #controlPanel p {
+      font-size: 9px;
+      margin: 5px 0 20px;
+    }
+
+    #controlPanel2 h3 {
+      font-size: 13px;
+      font-weight: normal;
+      margin: 0;
+    }
+
+    #controlPanel2 p {
+      font-size: 9px;
+      margin: 5px 0 20px;
+    }
+
+    #controlPanel button {
+      width: 100%;
+      height: 30px;
+      background: white;
+      border: 1px solid black;
+      font-size: 11px;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    #controlPanel button:hover {
+      background: black;
+      color: white;
+    }
+
+    #controlPanel .fileInfo {
+      font-size: 9px;
+      margin-bottom: 6px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    #controlPanel2 .fileInfo {
+      font-size: 9px;
+      margin-bottom: 6px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    #controlPanel .outlineToggle {
+      display: block;
+      font-size: 10px;
+      margin: 0 0 10px;
+    }
+
+    #controlPanel .outlineToggle input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 13px;
+      height: 13px;
+      margin: 0 5px 0 0;
+      vertical-align: middle;
+      background: white;
+      border: 1px solid black;
+      border-radius: 0;
+      cursor: pointer;
+    }
+
+    #controlPanel .outlineToggle input[type="checkbox"]:checked {
+      background: black;
+    }
+
+    #controlPanel .outlineToggle input[type="checkbox"]:checked::after {
+      content: "";
+      display: block;
+      width: 4px;
+      height: 7px;
+      margin: 1px 0 0 4px;
+      border: solid white;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    #guidePage {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      box-sizing: border-box;
+      overflow-y: auto;
+      padding: 40px 20px;
+      background: #a8a3a3;
+      color: #111;
+    }
+
+    #guideContent {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    #guidePage h1 {
+      font-size: 28px;
+      font-weight: normal;
+    }
+
+    #guidePage h2,
+    #guidePage h3 {
+      font-weight: normal;
+    }
+
+    #guidePage p,
+    #guidePage li {
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    #closeGuideButton {
+      padding: 10px;
+      background: white;
+      border: 1px solid black;
+      cursor: pointer;
+    }
+
+    #closeGuideButton:hover {
+      background: black;
+      color: white;
+    }
+
+    .examples {
+      overflow-x: auto;
+      margin: 20px 0;
+    }
+
+    .chart {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: auto auto;
+      min-width: 800px;
+      border-top: 1px solid #111;
+      border-left: 1px solid #111;
+    }
+
+    .example {
+      box-sizing: border-box;
+      min-width: 0;
+      padding: 12px;
+      border-right: 1px solid #111;
+      border-bottom: 1px solid #111;
+      background: #eee;
+    }
+
+    .example h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+    }
+
+    .example pre {
+      min-height: 38px;
+      margin: 0 0 10px;
+      padding: 8px;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      background: white;
+      border: 1px solid #aaa;
+      font-size: 12px;
+    }
+
+    .example img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      background: #eee;
+      border: 1px solid #aaa;
+      box-sizing: border-box;
+    }
+
+    .example .inputSample {
+      width: 65%;
+      aspect-ratio: 1;
+      margin: 0 auto;
+      object-fit: contain;
+      background: transparent;
+      border: 0;
+    }
+
+    .example .caption {
+      margin: 8px 0 0;
+      font-size: 11px;
+    }
+
+    #guidePage {
+      scrollbar-color: #000 transparent;
+    }
+
+    #guidePage::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    #guidePage::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    #guidePage::-webkit-scrollbar-thumb {
+      background: #000;
+      border-radius: 0;
+    }
+
+    #plyPreview {
+      width: 110px;
+      height: 45px;
+      margin: 15px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 8px;
+    }
+
+    #plyFileType {
+      font-size: 20px;
+      color: white;
+      text-align: left;
+    }
+
+    #plyFileLabel {
+      font-size: 12px;
+      max-width: 150px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 600px) {
+      #guidePage {
+        padding: 20px 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="game">
+    <div id="controlPanel">
+      <h3>file to cube!</h3>
+      <p>ninew's programs 3</p>
+
+      <button id="importButton">IMPORT FILE</button>
+
+      <div class="fileInfo">FILE: <span id="fileName">NONE</span></div>
+      <div class="fileInfo" id="status">No file imported.</div>
+
+      <button id="generateButton">GENERATE</button>
+
+      <label class="outlineToggle">
+        <input type="checkbox" id="outlineToggle" unchecked>
+        Show Outline
+      </label>
+
+      <button id="guideButton">GUIDE</button>
+      <button id="exportButton">EXPORT CUBE</button>
+
+      <input type="file" id="fileInput" hidden>
+    </div>
+
+    <div id="controlPanel2">
+      <h3>cube to file!</h3>
+      <p>ninew's programs 3</p>
+
+      <button id="uploadPlyButton">IMPORT FILE</button>
+
+      <div class="fileInfo">
+        FILE: <span id="restoreFileName">NONE</span>
+      </div>
+
+      <div class="fileInfo" id="restoreStatus">
+        No file imported.
+      </div>
+
+      <div id="plyPreview">
+        <div id="plyFileType">[N/A]</div>
+        <div id="plyFileLabel">-</div>
+      </div>
+      <button id="revertButton">REVERT</button>
+
+      <input type="file" id="restoreFileInput" accept=".ply" hidden>
+    </div>
+
+    <div id="guidePage">
+      <div id="guideContent">
+        <button id="closeGuideButton">CLOSE GUIDE</button>
+
+        <h1>ninew's program 3: file to cube!</h1>
+
+        <h2>How it works</h2>
+
+        <p>
+          Basically, this program turns a file into colored 3D strips that would resemble a 3D cube.
+        </p>
+
+        <p>
+          The imported file must be under 60 KB. The program then breaks it into bytes.
+          It will then use binary-to-decimal conversion, which transforms each byte into a number from 0 to 255.
+        </p>
+
+        <p>
+          Then, it is divided into groups of five numbers (a, b, c, d, e), which will be in this format:
+          <b>fill(a, b, c), position(x, d, e)</b>
+        </p>
+
+        <p>
+          Where <b>x</b> is a set number to keep track of the group's place in the sequence.
+          It increases as more bytes get processed, from a range of 0 to 255.
+        </p>
+
+        <p>
+          The program connects the points to form a tube-like strip. The outline
+          shows the cube-shaped area around the strip.
+        </p>
+
+        <p>
+          <b>
+            WARNING! Since a bigger file like a 60000 byte file basically renders 60000/5 = 12000 groups,
+            it could get a bit laggy. We put a hard limit of 60 KB to prevent severe lag.
+          </b>
+        </p>
+
+        <h2>Input and output examples</h2>
+
+        <div class="examples">
+          <div class="chart">
+            <section class="example">
+              <h3>1 — Numbers · Input</h3>
+              <pre>012345678901234567890123456789…</pre>
+            </section>
+
+            <section class="example">
+              <h3>2 — Letters · Input</h3>
+              <pre>AaBbCcDdEeFfGgHhIiJjKkLlMm…</pre>
+            </section>
+
+            <section class="example">
+              <h3>3 — Mixed · Input</h3>
+              <pre>A7!b2#C9?d4@E1$…</pre>
+            </section>
+
+            <section class="example">
+              <h3>4 — PNG image · Input</h3>
+              <img class="inputSample" src="sample.png" alt="Input PNG image">
+            </section>
+
+            <section class="example">
+              <h3>1 — Numbers · Output</h3>
+              <img src="sample1.png" alt="Output image made from numbers">
+              <p class="caption">10 KB of numbers → sample1.png</p>
+            </section>
+
+            <section class="example">
+              <h3>2 — Letters · Output</h3>
+              <img src="sample2.png" alt="Output image made from letters">
+              <p class="caption">10 KB of A–Z and a–z → sample2.png</p>
+            </section>
+
+            <section class="example">
+              <h3>3 — Mixed · Output</h3>
+              <img src="sample3.png" alt="Output image made from letters, numbers, and symbols">
+              <p class="caption">10 KB of letters, numbers, and symbols → sample3.png</p>
+            </section>
+
+            <section class="example">
+              <h3>4 — PNG image · Output</h3>
+              <img src="sample4.png" alt="Output image made from a PNG file">
+              <p class="caption">A PNG file → sample4.png</p>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let textList = [];
+    let groups = [];
+    let points = [];
+    let rings = [];
+
+    let fileName = "";
+    let status = "No file imported.";
+
+    let canvasWidth = 1200;
+    let canvasHeight = 800;
+
+    let tubeRadius = 8;
+    let showOutline = false;
+
+    let restoreFile = null;
+
+    let importedPlyFile = null;
+    let importedPlyData = null;
+
+    function setup() {
+      createCanvas(canvasWidth, canvasHeight, WEBGL).parent("game");
+      camera(600, -700, 800, 0, 0, 0, 0, 1, 0);
+      pixelDensity(1);
+
+      document.getElementById("revertButton").addEventListener("click", revertFile);
+
+      document.getElementById("importButton").addEventListener("click", function() {
+        document.getElementById("fileInput").click();
+      });
+
+      document.getElementById("fileInput").addEventListener("change", async function(event) {
+        let file = event.target.files[0];
+
+        if (file) {
+          await seeText(file);
+        }
+
+        event.target.value = "";
+      });
+
+      document.getElementById("generateButton").addEventListener("click", generate);
+
+      document.getElementById("outlineToggle").addEventListener("change", function(event) {
+        showOutline = event.target.checked;
+      });
+
+      document.getElementById("guideButton").addEventListener("click", showGuide);
+      document.getElementById("closeGuideButton").addEventListener("click", hideGuide);
+      document.getElementById("exportButton").addEventListener("click", exportCube);
+
+      document.getElementById("plyFileType").textContent = "[N/A]";
+      document.getElementById("plyFileLabel").textContent = "no file";
+
+      document.getElementById("uploadPlyButton").addEventListener("click", function() {
+        document.getElementById("restoreFileInput").click();
+      });
+
+      document.getElementById("restoreFileInput").addEventListener("change", async function(event) {
+        let file = event.target.files[0];
+
+        if (!file) return;
+
+        if (!file.name.toLowerCase().endsWith(".ply")) {
+          document.getElementById("restoreStatus").textContent = "Please select a PLY file.";
+          event.target.value = "";
+          return;
+        }
+
+        try {
+          importedPlyData = await file.arrayBuffer();
+          importedPlyFile = file;
+
+          let headerText = new TextDecoder().decode(importedPlyData.slice(0, 65536)).split("end_header")[0];
+
+          let isNinewFile = headerText.includes("comment ninew_program 3") &&
+                            headerText.includes("comment ninew_format_version 1");
+
+          let originalName = file.name;
+          let fileType = "PLY";
+
+          if (isNinewFile) {
+            let sizeMatch = headerText.match(/^comment original_size (\d+)$/m);
+
+            if (sizeMatch && Number(sizeMatch[1]) > 60000) {
+              importedPlyFile = null;
+              importedPlyData = null;
+              document.getElementById("plyFileType").textContent = "[-]";
+              document.getElementById("plyFileLabel").textContent = "-";
+              document.getElementById("restoreStatus").textContent = "Original file exceeds 60 KB.";
+              event.target.value = "";
+              return;
+            }
+
+            let nameMatch = headerText.match(/^comment original_filename (.+)$/m);
+
+            if (nameMatch) {
+              try {
+                originalName = decodeURIComponent(nameMatch[1]);
+              } catch {
+                originalName = nameMatch[1];
+              }
+
+              fileType = originalName.includes(".")
+                ? originalName.split(".").pop().toUpperCase()
+                : "FILE";
+            }
+          } else if (file.size > 60000) {
+            importedPlyFile = null;
+            importedPlyData = null;
+            document.getElementById("plyFileType").textContent = "[-]";
+            document.getElementById("plyFileLabel").textContent = "-";
+            document.getElementById("restoreStatus").textContent = "PLY file exceeds 60 KB.";
+            event.target.value = "";
+            return;
+          }
+
+          document.getElementById("restoreFileName").textContent = file.name;
+
+          let dot = originalName.lastIndexOf(".");
+          let recoveredName = dot > 0
+            ? originalName.slice(0, dot) + "-recov" + originalName.slice(dot)
+            : originalName + "-recov";
+
+          document.getElementById("plyFileType").textContent = "[" + fileType + "]";
+          document.getElementById("plyFileLabel").textContent = recoveredName;
+          document.getElementById("restoreStatus").textContent = "Successfully imported.";
+
+        } catch (error) {
+          console.error(error);
+
+          importedPlyFile = null;
+          importedPlyData = null;
+
+          document.getElementById("plyFileType").textContent = "[-]";
+          document.getElementById("plyFileLabel").textContent = "-";
+          document.getElementById("restoreStatus").textContent = "Unable to read file.";
+        }
+
+        event.target.value = "";
+      });
+    }
+
+    function revertFile() {
+      if (!importedPlyData) {
+        document.getElementById("restoreStatus").textContent = "Import a PLY file first.";
+        return;
+      }
+
+      try {
+        let header = new TextDecoder().decode(importedPlyData).split("end_header")[0];
+
+        if (!header.includes("comment ninew_program 3")) {
+          document.getElementById("restoreStatus").textContent = "No original file data found.";
+          return;
+        }
+
+        let nameMatch = header.match(/^comment original_filename (.+)$/m);
+        let sizeMatch = header.match(/^comment original_size (\d+)$/m);
+        let dataMatches = [...header.matchAll(/^comment original_data (.+)$/gm)];
+
+        if (!nameMatch || !sizeMatch || !dataMatches.length) {
+          throw new Error("Missing original file data.");
+        }
+
+        let originalName = decodeURIComponent(nameMatch[1]);
+        let originalSize = Number(sizeMatch[1]);
+
+        if (originalSize > 60000) {
+          throw new Error("Original file exceeds 60 KB.");
+        }
+
+        let binary = atob(dataMatches.map(match => match[1]).join(""));
+        let bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+
+        if (bytes.length !== originalSize) {
+          throw new Error("File data is incomplete.");
+        }
+
+        let dot = originalName.lastIndexOf(".");
+        let recoveredName = dot > 0
+          ? originalName.slice(0, dot) + "-recov" + originalName.slice(dot)
+          : originalName + "-recov";
+
+        let blob = new Blob([bytes], { type: "application/octet-stream" });
+        let url = URL.createObjectURL(blob);
+        let link = document.createElement("a");
+
+        link.href = url;
+        link.download = recoveredName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(function() {
+          URL.revokeObjectURL(url);
+        }, 1000);
+
+        document.getElementById("restoreStatus").textContent = "File recovered.";
+
+      } catch (error) {
+        console.error(error);
+        document.getElementById("restoreStatus").textContent = "Recovery failed.";
+      }
+    }
+
+    function draw() {
+      background(150);
+      orbitControl();
+
+      ambientLight(180);
+      directionalLight(255, 255, 255, 0, -1, -1);
+
+      drawSculpture();
+
+      if (showOutline) {
+        drawOutline();
+      }
+    }
+
+    function showGuide() {
+      document.getElementById("guidePage").style.display = "block";
+    }
+
+    function hideGuide() {
+      document.getElementById("guidePage").style.display = "none";
+    }
+
+    function exportCube() {
+      if (points.length < 2 || rings.length !== points.length) {
+        status = "Generate a cube before exporting.";
+        updateStatus();
+        return;
+      }
+
+      try {
+        let vertices = [];
+        let faces = [];
+
+        for (let ring of rings) {
+          for (let v of ring) {
+            vertices.push([v.x, v.y, v.z]);
+          }
+        }
+
+        let firstCenter = vertices.length;
+        vertices.push([points[0].x, points[0].y, points[0].z]);
+
+        let last = points.length - 1;
+        let lastCenter = vertices.length;
+        vertices.push([points[last].x, points[last].y, points[last].z]);
+
+        for (let i = 0; i < rings.length - 1; i++) {
+          for (let j = 0; j < 4; j++) {
+            let nextSide = (j + 1) % 4;
+
+            faces.push({
+              indices: [
+                i * 4 + j,
+                i * 4 + nextSide,
+                (i + 1) * 4 + nextSide,
+                (i + 1) * 4 + j
+              ],
+              color: points[i]
+            });
+          }
+        }
+
+        for (let j = 0; j < 4; j++) {
+          let nextSide = (j + 1) % 4;
+
+          faces.push({
+            indices: [firstCenter, nextSide, j],
+            color: points[0]
+          });
+
+          faces.push({
+            indices: [
+              lastCenter,
+              last * 4 + j,
+              last * 4 + nextSide
+            ],
+            color: points[last]
+          });
+        }
+
+        let bytes = Uint8Array.from(textList);
+        let binary = "";
+
+        for (let i = 0; i < bytes.length; i += 0x8000) {
+          binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        }
+
+        let originalData = btoa(binary);
+
+        let header = [
+          "ply",
+          "format ascii 1.0",
+          "comment ninew_program 3",
+          "comment ninew_format_version 1",
+          "comment original_filename " + encodeURIComponent(fileName),
+          "comment original_size " + bytes.length
+        ];
+
+        for (let i = 0; i < originalData.length; i += 76) {
+          header.push(
+            "comment original_data " + originalData.slice(i, i + 76)
+          );
+        }
+
+        header.push(
+          "element vertex " + vertices.length,
+          "property float x",
+          "property float y",
+          "property float z",
+          "element face " + faces.length,
+          "property list uchar int vertex_indices",
+          "property uchar red",
+          "property uchar green",
+          "property uchar blue",
+          "end_header"
+        );
+
+        let output = header.join("\n") + "\n";
+
+        for (let v of vertices) {
+          output += v.join(" ") + "\n";
+        }
+
+        for (let f of faces) {
+          output +=
+            f.indices.length + " " +
+            f.indices.join(" ") + " " +
+            Math.round(f.color.r) + " " +
+            Math.round(f.color.g) + " " +
+            Math.round(f.color.b) + "\n";
+        }
+
+        let blob = new Blob([output], { type: "application/octet-stream" });
+        let url = URL.createObjectURL(blob);
+        let link = document.createElement("a");
+
+        link.href = url;
+        link.download = "ninew's amazing cube!.ply";
+        link.style.display = "none";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(function() {
+          URL.revokeObjectURL(url);
+        }, 1000);
+
+        status = "Cube exported.";
+        updateStatus();
+
+      } catch (error) {
+        console.error(error);
+        status = "Export failed.";
+        updateStatus();
+      }
+    }
+
+    function drawOutline() {
+      let corners = [
+        [-255, -255, -255],
+        [255, -255, -255],
+        [255, 255, -255],
+        [-255, 255, -255],
+        [-255, -255, 255],
+        [255, -255, 255],
+        [255, 255, 255],
+        [-255, 255, 255]
+      ];
+
+      let edges = [
+        [0, 1], [1, 2], [2, 3], [3, 0],
+        [4, 5], [5, 6], [6, 7], [7, 4],
+        [0, 4], [1, 5], [2, 6], [3, 7]
+      ];
+
+      push();
+      stroke(0, 0, 0, 150);
+      strokeWeight(1);
+      noFill();
+
+      beginShape(LINES);
+
+      for (let edge of edges) {
+        vertex(...corners[edge[0]]);
+        vertex(...corners[edge[1]]);
+      }
+
+      endShape();
+      pop();
+    }
+
+    function updateStatus() {
+      document.getElementById("fileName").textContent = fileName || "NONE";
+      document.getElementById("status").textContent = status;
+    }
+
+    async function seeText(file) {
+      if (!file) return;
+
+      if (file.size > 60000) {
+        status = "File exceeds limit (60 KB)";
+        updateStatus();
+        return;
+      }
+
+      try {
+        let bytes = new Uint8Array(await file.arrayBuffer());
+
+        textList = Array.from(bytes);
+        groups = [];
+        points = [];
+        rings = [];
+
+        for (let i = 0; i < textList.length; i += 5) {
+          let group = textList.slice(i, i + 5);
+
+          while (group.length < 5) {
+            group.push(0);
+          }
+
+          groups.push(group);
+        }
+
+        fileName = file.name;
+        status = "Successfully imported.";
+        updateStatus();
+
+      } catch (error) {
+        status = "Unable to read file.";
+        updateStatus();
+      }
+    }
+
+    function generate() {
+      if (groups.length < 2) {
+        status = "Need at least 2 groups.";
+        updateStatus();
+        return;
+      }
+
+      points = [];
+      rings = [];
+
+      let minY = Infinity;
+      let maxY = -Infinity;
+      let minZ = Infinity;
+      let maxZ = -Infinity;
+
+      for (let group of groups) {
+        minY = min(minY, group[0]);
+        maxY = max(maxY, group[0]);
+        minZ = min(minZ, group[1]);
+        maxZ = max(maxZ, group[1]);
+      }
+
+      for (let i = 0; i < groups.length; i++) {
+        let group = groups[i];
+
+        let x = map(i, 0, groups.length - 1, -255, 255);
+        let y = maxY === minY ? 0 : map(group[0], minY, maxY, -255, 255);
+        let z = maxZ === minZ ? 0 : map(group[1], minZ, maxZ, -255, 255);
+
+        points.push({
+          x: x,
+          y: y,
+          z: z,
+          r: group[2],
+          g: group[3],
+          b: group[4]
+        });
+      }
+
+      createRings();
+
+      status = points.length + " groups generated.";
+      updateStatus();
+    }
+
+    function createRings() {
+      for (let i = 0; i < points.length; i++) {
+        let p = points[i];
+
+        let previous = points[max(0, i - 1)];
+        let next = points[min(points.length - 1, i + 1)];
+
+        let tangent = createVector(
+          next.x - previous.x,
+          next.y - previous.y,
+          next.z - previous.z
+        );
+
+        if (tangent.magSq() < 0.000001) {
+          tangent.set(1, 0, 0);
+        }
+
+        tangent.normalize();
+
+        let reference = abs(tangent.y) < 0.9
+          ? createVector(0, 1, 0)
+          : createVector(1, 0, 0);
+
+        let side = tangent.copy().cross(reference).normalize();
+        let up = tangent.copy().cross(side).normalize();
+
+        let ring = [];
+
+        for (let j = 0; j < 4; j++) {
+          let angle = QUARTER_PI + j * HALF_PI;
+
+          let offset = p5.Vector.add(
+            p5.Vector.mult(side, cos(angle) * tubeRadius),
+            p5.Vector.mult(up, sin(angle) * tubeRadius)
+          );
+
+          ring.push(createVector(
+            p.x + offset.x,
+            p.y + offset.y,
+            p.z + offset.z
+          ));
+        }
+
+        rings.push(ring);
+      }
+    }
+
+    function drawVertex(v) {
+      vertex(v.x, v.y, v.z);
+    }
+
+    function drawSculpture() {
+      if (points.length < 2 || rings.length !== points.length) return;
+
+      push();
+      noStroke();
+
+      beginShape(QUADS);
+
+      for (let i = 0; i < rings.length - 1; i++) {
+        let current = rings[i];
+        let next = rings[i + 1];
+        let p = points[i];
+
+        fill(p.r, p.g, p.b);
+
+        for (let j = 0; j < 4; j++) {
+          let nextSide = (j + 1) % 4;
+
+          drawVertex(current[j]);
+          drawVertex(current[nextSide]);
+          drawVertex(next[nextSide]);
+          drawVertex(next[j]);
+        }
+      }
+
+      endShape();
+
+      beginShape(TRIANGLES);
+
+      let first = points[0];
+      let last = points[points.length - 1];
+
+      fill(first.r, first.g, first.b);
+
+      for (let j = 0; j < 4; j++) {
+        let nextSide = (j + 1) % 4;
+
+        vertex(first.x, first.y, first.z);
+        drawVertex(rings[0][nextSide]);
+        drawVertex(rings[0][j]);
+      }
+
+      fill(last.r, last.g, last.b);
+
+      for (let j = 0; j < 4; j++) {
+        let nextSide = (j + 1) % 4;
+
+        vertex(last.x, last.y, last.z);
+        drawVertex(rings[rings.length - 1][j]);
+        drawVertex(rings[rings.length - 1][nextSide]);
+      }
+
+      endShape();
+      pop();
+    }
+  </script>
+</body>
+</html>
